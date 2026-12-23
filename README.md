@@ -1,2 +1,7 @@
-# value-at-risk-estimator
-Value at Risk Estimator — Eleanor Ridge financial tool by Shimran Alam
+# Value at Risk Estimator
+
+One-day VaR approximation.
+
+Free quant tool from Eleanor Ridge. Education only, not financial advice.
+
+Built by Shimran Alam.
