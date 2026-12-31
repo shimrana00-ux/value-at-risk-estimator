@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 try {
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-  assert.equal(await page.title(), "Value at Risk Estimator | Eleanor Ridge");
+  assert.equal(await page.title(), "Value at Risk Estimator — Eleanor Ridge");
   assert.equal(await page.locator("#var").innerText(), "$1,980.00");
   assert.equal(await page.locator("#var-percent").innerText(), "1.98%");
 
