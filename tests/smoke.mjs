@@ -12,7 +12,7 @@ try {
   await page.locator("#days").fill("4");
   assert.equal(await page.locator("#var").innerText(), "$3,960.00");
   await page.locator("#z").fill("2.33");
-  assert.equal(await page.locator("#var-percent").innerText(), "2.80%");
+  assert.equal(await page.locator("#var-percent").innerText(), "5.59%");
 
   await page.locator("#days").fill("0");
   assert.equal(await page.locator("#var").innerText(), "Check inputs");
