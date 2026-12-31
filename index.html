@@ -6,6 +6,8 @@
   <title>Value at Risk Estimator — Eleanor Ridge</title>
   <meta name="description" content="Free one-day VaR approximation. Part of Eleanor Ridge — 200 free quantitative finance tools.">
   <meta name="theme-color" content="#050d0a">
+  <link rel="canonical" href="https://shimrana00-ux.github.io/value-at-risk-estimator/">
+  <meta property="og:type" content="website"><meta property="og:title" content="Value at Risk Estimator | Eleanor Ridge"><meta property="og:description" content="Estimate parametric portfolio VaR from portfolio value, daily volatility, z-score, and holding horizon."><meta property="og:url" content="https://shimrana00-ux.github.io/value-at-risk-estimator/"><meta name="twitter:card" content="summary">
   <meta name="color-scheme" content="dark">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -39,7 +41,7 @@
     <header>
       <div class="brand">Eleanor Ridge</div>
       <h1>Value at Risk</h1>
-      <p class="subtitle">One-day parametric VaR approximation. A floor on bad days, not a hard cap.</p>
+      <p class="subtitle">Parametric VaR approximation over a selected holding horizon. A threshold estimate, not a hard cap on losses.</p>
     </header>
     <section class="card">
       <div class="grid">
@@ -49,7 +51,7 @@
         <div class="field"><label for="days">Horizon (days)</label><input id="days" type="number" value="1" step="any" min="1" inputmode="decimal"></div>
       </div>
       <div class="results" role="status" aria-live="polite">
-        <div><div class="result-label">VaR</div><div class="result-value" id="var">—</div></div>
+        <div><div class="result-label">Estimated VaR</div><div class="result-value" id="var">—</div><div class="result-label">VaR as % of portfolio</div><div id="var-percent">—</div></div>
         <div class="insight" id="insight"><strong>Insight:</strong> Enter portfolio, volatility and confidence level.</div>
       </div>
       <div class="actions">
@@ -69,24 +71,27 @@
   <script>
     (function(){
       const $=id=>document.getElementById(id);
-      const n=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:0};
       const defaults={port:"100000",vol:"1.2",z:"1.65",days:"1"};
+      const ids=["port","vol","z","days"];
+      const money=n=>n.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:2});
       function calc(){
-        const port=n("port"),vol=n("vol"),z=n("z"),days=n("days");
-        const v=port*(vol/100)*z*Math.sqrt(Math.max(days,0));
-        $("var").textContent=Number.isFinite(v)?v.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0}):"—";
-        let msg="";
-        if(port<=0||vol<=0) msg="<strong>Insight:</strong> Portfolio and volatility must be positive.";
-        else if(z>=2.33) msg="<strong>Insight:</strong> High confidence level (~99%). Expect a larger VaR number.";
-        else if(z>=1.65) msg="<strong>Insight:</strong> Common 95% confidence setting. Useful as a daily risk budget check.";
-        else msg="<strong>Insight:</strong> Lower confidence → smaller VaR. Match z to your risk policy.";
-        $("insight").innerHTML=msg;
+        if(ids.some(id=>$(id).value.trim()==="")){
+          $("var").textContent="Check inputs";$("var-percent").textContent="";$("insight").innerHTML="<strong>Input required:</strong> Complete every field.";return;
+        }
+        const [port,vol,z,days]=ids.map(id=>Number($(id).value));
+        if(![port,vol,z,days].every(Number.isFinite)||port<=0||vol<=0||z<=0||days<1||days>252){
+          $("var").textContent="Check inputs";$("var-percent").textContent="";
+          $("insight").innerHTML="<strong>Invalid inputs:</strong> Portfolio, daily volatility, and z-score must be positive. Horizon must be between 1 and 252 days.";return;
+        }
+        const value=port*(vol/100)*z*Math.sqrt(days);
+        $("var").textContent=money(value);
+        $("var-percent").textContent=(value/port*100).toFixed(2)+"%";
+        $("insight").innerHTML="<strong>Model assumption:</strong> Parametric VaR assumes normally distributed returns and square-root-of-time scaling. The z-score is supplied directly; 1.645 is approximately 95% one-tailed and 2.326 approximately 99% one-tailed.";
       }
-      ["port","vol","z","days"].forEach(id=>$(id).addEventListener("input",calc));
+      ids.forEach(id=>$(id).addEventListener("input",calc));
       $("reset").onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);calc()};
-      $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(`VaR: ${$("var").textContent}`);const b=$("copy");b.textContent="Copied";b.classList.add("copied");setTimeout(()=>{b.textContent="Copy results";b.classList.remove("copied")},1600)}catch(e){}};
+      $("copy").onclick=async()=>{try{await navigator.clipboard.writeText("Estimated VaR: "+$("var").textContent+" ("+$("var-percent").textContent+")");const b=$("copy");b.textContent="Copied";b.classList.add("copied");setTimeout(()=>{b.textContent="Copy results";b.classList.remove("copied")},1600)}catch(e){$("insight").innerHTML="<strong>Copy unavailable:</strong> Select the result manually."}};
       calc();
     })();
-  </script>
-</body>
+  </script></body>
 </html>
